@@ -1,16 +1,40 @@
-import os
+"""Write the expired-session notice to the file the bounty grades."""
 
-LINE = "Your session has expired. Please log in again: a blank form will greet you warmly, by name, as if the 40 minutes you just spent on it were something you made up."
+from pathlib import Path
+
+# The joke, in three beats: the ordinary notice, what looks like the site
+# taking offence, then the part that makes it everyone else's business too.
+NOTICE = "Session expired. Please log in again."
+ACCUSATION = "That thing you just called us?"
+TURN = "You weren't muted."
+
+MAX_CHARS = 199
+SANDBOX_DIR = Path("/output")
+LOCAL_DIR = Path("output")
+
+
+def build_line():
+    """Join the beats and refuse anything the gate would reject."""
+    line = " ".join((NOTICE, ACCUSATION, TURN))
+    if "\n" in line or "\r" in line:
+        raise SystemExit("the entry must be a single line")
+    if not line.strip() or len(line) > MAX_CHARS:
+        raise SystemExit(f"the entry must be 1 to {MAX_CHARS} characters")
+    return line
+
+
+def output_dir():
+    """The sandbox mounts /output; a local run writes beside the code."""
+    return SANDBOX_DIR if SANDBOX_DIR.is_dir() else LOCAL_DIR
 
 
 def main():
-    if "\n" in LINE or not 1 <= len(LINE) <= 199:
-        raise SystemExit("entry must be one line of 1 to 199 characters")
-    out_dir = "/output" if os.path.isdir("/output") else "output"
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(LINE)
-    print(LINE)
+    line = build_line()
+    target = output_dir()
+    target.mkdir(parents=True, exist_ok=True)
+    (target / "entry.txt").write_text(line, encoding="utf-8")
+    print(line)
 
 
-main()
+if __name__ == "__main__":
+    main()
