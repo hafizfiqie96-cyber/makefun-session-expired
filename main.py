@@ -10,7 +10,8 @@ TURN = "You weren't muted."
 
 MAX_CHARS = 199
 SANDBOX_DIR = Path("/output")
-LOCAL_DIR = Path("output")
+# Anchored to this file, so a local run from any folder writes to one place.
+LOCAL_DIR = Path(__file__).resolve().parent / "output"
 
 
 def build_line():
